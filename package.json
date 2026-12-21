@@ -1,0 +1,47 @@
+{
+  "name": "magtan-lms",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "vite preview",
+    "deploy": "vinext-cloudflare deploy",
+    "cf:types": "cf workers types",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "@vinext/cloudflare": "latest",
+    "clsx": "^2.1.1",
+    "inngest": "^4.28.1",
+    "lucide-react": "^1.94.0",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-server-dom-webpack": "latest",
+    "resend": "^6.50.0",
+    "tailwind-merge": "^3.3.1",
+    "vinext": "latest",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2",
+    "@tailwindcss/postcss": "latest",
+    "@types/node": "latest",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "latest",
+    "@vitejs/plugin-rsc": "latest",
+    "cf": "latest",
+    "tailwindcss": "latest",
+    "typescript": "latest",
+    "vite": "^8"
+  }
+}
