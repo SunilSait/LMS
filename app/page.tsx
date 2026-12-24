@@ -67,18 +67,32 @@ export default async function HomePage() {
           {/* Academic Studio Preview Card */}
           <div className="lg:col-span-5">
             <div className="academic-card overflow-hidden rounded-2xl">
-              <div className="flex items-center justify-between border-b border-[#E4DDD0] bg-[#1B4332] px-5 py-3.5 text-[#FAF8F3]">
-                <div>
-                  <div className="text-[10px] font-semibold tracking-[0.14em] text-[#C8E0D4] uppercase">
+              <div className="relative flex h-40 flex-col justify-between overflow-hidden border-b border-[#E4DDD0] bg-[#1B4332] px-5 py-4 text-[#FAF8F3]">
+                <img
+                  src="/images/cat-ai-engineering.jpg"
+                  alt="AI Systems and RAG Engineering course studio visual"
+                  className="absolute inset-0 h-full w-full object-cover object-right"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-tr from-[#0F241B]/92 via-[#1B4332]/65 to-[#1B4332]/20"
+                />
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <div className="text-[10px] font-semibold tracking-[0.14em] text-[#DCEBE3] uppercase">
                     Inside the Course Studio
                   </div>
-                  <div className="font-display text-base font-medium">
+                  <span className="rounded-full bg-[#F6EFE2] px-2.5 py-0.5 text-[11px] font-semibold text-[#82561F]">
+                    CC · 1080p
+                  </span>
+                </div>
+                <div className="relative z-10">
+                  <div className="font-display text-xl font-semibold text-[#FAF8F3]">
                     AI Systems &amp; RAG Engineering
                   </div>
+                  <div className="mt-0.5 text-xs text-[#C8E0D4]">
+                    Module 1 Free Preview · Captioned 1080p + Gemini Tutor
+                  </div>
                 </div>
-                <span className="rounded-full bg-[#F6EFE2] px-2.5 py-0.5 text-[11px] font-semibold text-[#82561F]">
-                  CC · 1080p
-                </span>
               </div>
 
               <div className="space-y-4 p-5">

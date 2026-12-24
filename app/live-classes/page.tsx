@@ -54,6 +54,29 @@ export default async function LiveClassesPage() {
         </div>
       </div>
 
+      <div className="academic-card relative mb-10 overflow-hidden rounded-2xl">
+        <img
+          src="/images/live-cohort-banner.jpg"
+          alt="MAGTAN Academy live faculty broadcast desk"
+          className="h-56 w-full object-cover object-center sm:h-64"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#132C21]/90 via-[#1B4332]/55 to-transparent"
+        />
+        <div className="absolute inset-0 flex flex-col justify-end p-6 sm:justify-center sm:p-10">
+          <span className="w-fit rounded-full bg-[#F6EFE2] px-3 py-0.5 text-[11px] font-semibold tracking-wide text-[#82561F]">
+            Interactive Weekend Labs
+          </span>
+          <h2 className="font-display mt-3 max-w-md text-2xl font-semibold text-[#FAF8F3] sm:text-3xl">
+            Build live alongside principal engineers.
+          </h2>
+          <p className="mt-2 max-w-md text-xs leading-relaxed text-[#DCEBE3] sm:text-sm">
+            Zero-install Google Meet sessions with Q&amp;A clinics, code walkthroughs, and replay archives right inside your dashboard.
+          </p>
+        </div>
+      </div>
+
       <section>
         <h2 className="font-display text-2xl font-semibold text-[#1C211E]">
           Upcoming live sessions

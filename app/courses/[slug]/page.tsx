@@ -32,12 +32,31 @@ export default async function CourseDetailPage({
   }
 
   const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
+  const mastheadImage =
+    (
+      {
+        "AI Engineering": "/images/cat-ai-engineering.jpg",
+        "Full-Stack & Edge": "/images/cat-fullstack-edge.jpg",
+        "Backend & Systems": "/images/cat-backend-systems.jpg",
+        "Cloud & DevOps": "/images/cat-cloud-devops.jpg",
+      } as Record<string, string>
+    )[course.category] || "/images/cat-ai-engineering.jpg";
 
   return (
     <div>
       {/* Course Masthead */}
-      <section className="border-b border-[#E4DDD0] bg-[#1B4332] text-[#FAF8F3]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <section className="relative overflow-hidden border-b border-[#E4DDD0] bg-[#1B4332] text-[#FAF8F3]">
+        <img
+          src={mastheadImage}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-35"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1B4332] via-[#1B4332]/85 to-[#1B4332]/45"
+        />
+        <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-8">
             <Link
               href="/courses"

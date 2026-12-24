@@ -12,23 +12,41 @@ const CATEGORY_SWATCHES: Record<string, string> = {
   "Cloud & DevOps": "bg-[#1F3A3D] text-[#FAF8F3]",
 };
 
+const CATEGORY_IMAGES: Record<string, string> = {
+  "AI Engineering": "/images/cat-ai-engineering.jpg",
+  "Full-Stack & Edge": "/images/cat-fullstack-edge.jpg",
+  "Backend & Systems": "/images/cat-backend-systems.jpg",
+  "Cloud & DevOps": "/images/cat-cloud-devops.jpg",
+};
+
 export function CourseCard({ course }: { course: Course }) {
   const { formatPrice } = useCurrency();
   const swatch = CATEGORY_SWATCHES[course.category] || "bg-[#1B4332] text-[#FAF8F3]";
+  const imageSrc = CATEGORY_IMAGES[course.category] || "/images/cat-ai-engineering.jpg";
 
   return (
-    <article className="academic-card academic-card-hover flex h-full flex-col overflow-hidden rounded-2xl">
-      <div className={`relative flex h-40 flex-col justify-between p-5 ${swatch}`}>
-        <div className="flex items-center justify-between gap-2">
-          <span className="rounded-full bg-[#FAF8F3]/15 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#FAF8F3]">
+    <article className="academic-card academic-card-hover group flex h-full flex-col overflow-hidden rounded-2xl">
+      <div className={`relative flex h-44 flex-col justify-between overflow-hidden p-5 ${swatch}`}>
+        <img
+          src={imageSrc}
+          alt={`${course.category} visual`}
+          className="absolute inset-0 h-full w-full object-cover object-right transition-transform duration-500 ease-out group-hover:scale-105"
+          loading="lazy"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-tr from-[#0F241B]/90 via-[#153326]/65 to-[#153326]/20"
+        />
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <span className="rounded-full border border-white/15 bg-[#0F241B]/55 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#FAF8F3] backdrop-blur-sm">
             {course.category}
           </span>
           <span className="rounded-full bg-[#F6EFE2] px-2.5 py-0.5 text-[11px] font-semibold text-[#82561F]">
             Module 1 Free
           </span>
         </div>
-        <div>
-          <div className="text-[11px] font-medium tracking-[0.1em] text-[#C9DDD2] uppercase">
+        <div className="relative z-10">
+          <div className="text-[11px] font-medium tracking-[0.1em] text-[#DCEBE3] uppercase">
             {course.level} · {course.cohort_label}
           </div>
           <h3 className="font-display mt-1 text-xl leading-snug font-semibold text-[#FAF8F3]">
