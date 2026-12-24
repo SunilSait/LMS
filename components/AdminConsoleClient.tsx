@@ -159,9 +159,9 @@ export function AdminConsoleClient({
                 const draftInr = Number(priceDrafts[c.id] ?? Math.round(c.price_inr / 100));
                 return (
                   <tr key={c.id} className="hover:bg-[#FAF8F3]">
-                    <td className="px-6 py-3">
-                      <div className="font-semibold text-[#1C211E]">{c.title}</div>
-                      <div className="text-[11px] text-[#5A625C]">
+                    <td className="min-w-64 px-6 py-3">
+                      <div className="text-base leading-snug font-semibold text-[#1C211E]">{c.title}</div>
+                      <div className="mt-0.5 text-sm text-[#5A625C]">
                         {c.category} · {c.estimated_hours}h · {c.instructor_name}
                       </div>
                     </td>

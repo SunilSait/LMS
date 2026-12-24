@@ -103,10 +103,10 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="studio-photo relative isolate mx-auto w-full max-w-xl">
+          <div className="relative mx-auto w-full max-w-xl">
             <img
-              src="/images/academy-studio.webp" width="1448" height="1086" fetchPriority="high"
-              alt="A developer working on a laptop alongside classmates in a sunlit coding studio"
+              src="/images/academy-mentoring.webp" width="1448" height="1086" fetchPriority="high"
+              alt="A mentor helping a student with a coding project on her laptop"
               className="aspect-[4/3] w-full rounded-[1.25rem] object-cover shadow-[0_12px_32px_-15px_#49382055] md:aspect-[1.1] lg:aspect-[1.33]"
             />
             <Link href="/live-classes" className="group absolute bottom-4 left-4 flex items-center gap-3 rounded-xl border border-white bg-[#fffef9] px-4 py-3 shadow-[0_8px_28px_-6px_#11271945] transition-transform hover:-translate-y-1 sm:bottom-7 md:-left-5 lg:-left-7">
