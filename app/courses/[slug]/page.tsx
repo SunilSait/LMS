@@ -12,6 +12,7 @@ import {
   Video,
 } from "lucide-react";
 import { getCourseDetailBySlug } from "@/lib/data";
+import { courseImage } from "@/lib/course-listing";
 import { getSessionUser } from "@/lib/supabase/server";
 import { formatDateTime, formatDuration, formatMoney } from "@/lib/utils";
 import { CheckoutButton } from "@/components/CheckoutButton";
@@ -32,22 +33,13 @@ export default async function CourseDetailPage({
   }
 
   const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
-  const mastheadImage =
-    (
-      {
-        "AI Engineering": "/images/cat-ai-engineering.jpg",
-        "Full-Stack & Edge": "/images/cat-fullstack-edge.jpg",
-        "Backend & Systems": "/images/cat-backend-systems.jpg",
-        "Cloud & DevOps": "/images/cat-cloud-devops.jpg",
-      } as Record<string, string>
-    )[course.category] || "/images/cat-ai-engineering.jpg";
 
   return (
     <div>
       {/* Course Masthead */}
       <section className="relative overflow-hidden border-b border-[#E4DDD0] bg-[#1B4332] text-[#FAF8F3]">
         <img
-          src={mastheadImage}
+          src={courseImage(course)}
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-35"
@@ -56,7 +48,7 @@ export default async function CourseDetailPage({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1B4332] via-[#1B4332]/85 to-[#1B4332]/45"
         />
-        <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <div className="site-width relative z-10 grid gap-10 py-12 lg:grid-cols-12 lg:py-16">
           <div className="lg:col-span-8">
             <Link
               href="/courses"
@@ -78,7 +70,7 @@ export default async function CourseDetailPage({
               </span>
             </div>
 
-            <h1 className="font-display mt-4 text-3xl leading-tight font-semibold sm:text-5xl">
+            <h1 className="font-display mt-4 text-3xl leading-tight font-bold tracking-tight sm:text-5xl">
               {course.title}
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#D7E6DD]">
@@ -163,12 +155,12 @@ export default async function CourseDetailPage({
       </section>
 
       {/* Body */}
-      <section className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <section className="site-width grid gap-10 py-14 lg:grid-cols-12">
         <div className="space-y-10 lg:col-span-8">
           {/* Outcomes */}
-          <div className="academic-card rounded-2xl p-6">
-            <h2 className="font-display text-2xl font-semibold text-[#1C211E]">
-              What you will build &amp; master
+          {course.outcomes.length > 0 && <div className="academic-card rounded-2xl p-6">
+            <h2 className="font-display text-2xl font-bold text-forest-dark">
+              What you’ll learn
             </h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {course.outcomes.map((item) => (
@@ -178,7 +170,7 @@ export default async function CourseDetailPage({
                 </li>
               ))}
             </ul>
-          </div>
+          </div>}
 
           {/* Syllabus */}
           <div>
@@ -186,7 +178,7 @@ export default async function CourseDetailPage({
               Course syllabus
             </h2>
             <p className="mt-1 text-sm text-[#4E5650]">
-              Module 1 is unlocked free after sign-up. Modules 2+ unlock upon enrolment or All-Access Pass.
+              {totalLessons ? "Sign up to try Module 1 free. Enrol in the course or get an All-Access Pass for the remaining modules." : "The instructor is preparing the first lessons."}
             </p>
 
             <div className="mt-5 space-y-4">

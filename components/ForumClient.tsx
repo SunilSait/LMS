@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, Loader2, MessageSquareText, Plus } from "lucide-react";
+import { CheckCircle2, Loader2, MessageSquareText, Plus, Search, X } from "lucide-react";
 import type { Course, ForumThread } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 
@@ -11,9 +11,15 @@ export function ForumClient({
   courses,
 }: {
   initialThreads: ForumThread[];
-  courses: Course[];
+  courses: Pick<Course, "id" | "title">[];
 }) {
   const [threads, setThreads] = useState(initialThreads);
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
+  const matches = threads.filter((thread) =>
+    [thread.title, thread.body, thread.course_title, ...thread.tags]
+      .some((value) => value?.toLowerCase().includes(query))
+  );
   const [showForm, setShowForm] = useState(false);
   const [courseId, setCourseId] = useState(courses[0]?.id || "");
   const [title, setTitle] = useState("");
@@ -50,6 +56,7 @@ export function ForumClient({
         ...prev,
       ]);
       setTitle("");
+      setSearch("");
       setBody("");
       setShowForm(false);
     } finally {
@@ -60,22 +67,27 @@ export function ForumClient({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#4E5650]">
-          Ask course questions and earn teacher-approved answers visible to the cohort.
-        </p>
+        <label className="relative w-full sm:max-w-md">
+          <span className="sr-only">Search questions</span>
+          <Search size={18} className="absolute top-3 left-4 text-sage" />
+          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search questions or courses…"
+            className="h-11 w-full rounded-lg border border-rule-strong bg-white pr-4 pl-11" />
+        </label>
         <button
           type="button"
           onClick={() => setShowForm((v) => !v)}
-          className="btn-forest px-4 py-2 text-xs"
+          aria-expanded={showForm}
+          className="btn-forest px-5 py-3 text-sm"
         >
-          <Plus className="h-3.5 w-3.5" />
-          Ask a Question
+          {showForm ? <><X size={16} /> Close form</> : <><Plus size={16} /> Ask a question</>}
         </button>
       </div>
 
       {showForm && (
         <form onSubmit={createThread} className="academic-card rounded-2xl p-6 space-y-3">
           <select
+            aria-label="Course"
             value={courseId}
             onChange={(e) => setCourseId(e.target.value)}
             className="w-full rounded-lg border border-[#D3C9B7] bg-[#FAF8F3] px-3 py-2 text-sm"
@@ -87,6 +99,7 @@ export function ForumClient({
             ))}
           </select>
           <input
+            aria-label="Question title"
             type="text"
             required
             value={title}
@@ -95,6 +108,7 @@ export function ForumClient({
             className="w-full rounded-lg border border-[#D3C9B7] bg-[#FAF8F3] px-3.5 py-2.5 text-sm"
           />
           <textarea
+            aria-label="Question details"
             required
             rows={4}
             value={body}
@@ -116,7 +130,12 @@ export function ForumClient({
       )}
 
       <div className="space-y-3">
-        {threads.map((t) => (
+        {matches.length === 0 && (
+          <p role="status" className="academic-card rounded-2xl p-8 text-center text-ink-muted">
+            {query ? "No matching questions. Try another search." : "There are no questions yet."}
+          </p>
+        )}
+        {matches.map((t) => (
           <Link
             key={t.id}
             href={`/forum/${t.id}`}

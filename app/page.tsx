@@ -1,395 +1,192 @@
 import Link from "next/link";
 import {
-  ArrowRight,
-  Award,
-  Bot,
-  ClipboardCheck,
-  CreditCard,
-  Layers,
-  MessageSquareText,
-  PlayCircle,
-  QrCode,
-  ShieldCheck,
-  UserPlus,
-  Video,
+  ArrowRight, ArrowUpRight, Award, BookOpen, ChevronDown, Layers, LayoutGrid,
+  MonitorPlay, Plus, Video,
 } from "lucide-react";
-import { getPricingCatalog, getPublishedCourses } from "@/lib/data";
-import { CourseCard } from "@/components/CourseCard";
-import { QrCodeSvg } from "@/components/QrCodeSvg";
+import { CourseCatalogClient } from "@/components/CourseCatalogClient";
+import { getPricingCatalog } from "@/lib/data";
+import { courseListing } from "@/lib/course-listing";
+import { getBundleDiscountPercent } from "@/lib/pricing";
 import { formatMoney } from "@/lib/utils";
+import { getSessionUser } from "@/lib/supabase/server";
 
-const STUDENT_JOURNEY = [
-  { step: "01", title: "Visit website", note: "Browse curriculum & check certificates", icon: Layers },
-  { step: "02", title: "Sign up free", note: "One-minute email or magic link", icon: UserPlus },
-  { step: "03", title: "Watch Module 1", note: "Free preview with captions", icon: PlayCircle },
-  { step: "04", title: "Pay with Razorpay", note: "UPI, cards, netbanking + GST", icon: CreditCard },
-  { step: "05", title: "Videos & live labs", note: "Resume playback & Zoom batches", icon: Video },
-  { step: "06", title: "Quizzes & project", note: "Auto-graded + teacher & peer review", icon: ClipboardCheck },
-  { step: "07", title: "Certificate + QR", note: "Employer-verified PDF & LinkedIn", icon: Award },
+const steps = [
+  {
+    title: "Try your first module for free",
+    description: "Create a free account, choose a course and watch the first set of captioned lessons. You can pick up where you left off.",
+    href: "/courses", label: "Browse the catalog",
+  },
+  {
+    title: "Build alongside other developers",
+    description: "Join a live coding session, get hints from the AI tutor and ask instructors for help when you get stuck.",
+    href: "/forum", label: "Visit the Q&A forum",
+  },
+  {
+    title: "Get feedback and earn a certificate",
+    description: "Check your understanding with quizzes and submit your project for review. Share your certificate on LinkedIn or let an employer verify it by QR code.",
+    href: "/verify/MAG-2026-8F4A2C91", label: "View a sample certificate",
+  },
+];
+
+const questions = [
+  {
+    title: "What can I try before paying?",
+    answer: "Sign up for a free account to watch the first module of each available course and ask the AI tutor about the lessons. You can enrol when you’re ready to continue.",
+  },
+  {
+    title: "How do I choose the right course?",
+    answer: "Filter the catalog by skill level or search for a tool you want to learn. Each course page lists prerequisites, learning outcomes and a module-by-module syllabus.",
+  },
+  {
+    title: "What happens if I miss a live class?",
+    answer: "Look in the replay archive on the live classes page. When a recording is available, you can open it from there and catch up in your course.",
+  },
+  {
+    title: "Can I get help during a quiz?",
+    answer: "The AI tutor gives hints during quizzes. After you submit, review your score and retry the questions to practise the concepts you missed.",
+  },
+  {
+    title: "How can an employer verify my certificate?",
+    answer: "An employer can scan the QR code on the PDF or enter the certificate ID on our verification page. The result shows your name, course and issue date without requiring an account.",
+  },
 ];
 
 export default async function HomePage() {
-  const [{ courses }, { plans }] = await Promise.all([
-    getPublishedCourses(),
-    getPricingCatalog(),
-  ]);
-  const featured = courses.slice(0, 3);
-  const monthly = plans.find((p) => p.code === "monthly");
-  const yearly = plans.find((p) => p.code === "yearly");
+  const [{ courses, plans }, { user }] = await Promise.all([getPricingCatalog(), getSessionUser()]);
+  const catalog = [...courses]
+    .sort((a, b) => Number(b.is_featured) - Number(a.is_featured) || b.enrolled_count - a.enrolled_count)
+    .map(courseListing);
+  const monthly = plans.find((plan) => plan.code === "monthly");
+  const yearly = plans.find((plan) => plan.code === "yearly");
+  const options = [
+    {
+      icon: BookOpen, name: "Single course",
+      price: `From ${formatMoney(Math.min(...courses.map((c) => c.price_inr)))}`,
+      detail: "Focus on one skill with lifetime access to the course and its projects.",
+      href: "/courses", label: "Choose a course",
+    },
+    {
+      icon: Layers, name: "Course bundle",
+      price: `Save up to ${getBundleDiscountPercent(5)}%`,
+      detail: "Combine three to five courses. Your discount updates as you add courses.",
+      href: "/pricing#bundle-builder", label: "Build a bundle",
+    },
+    {
+      icon: LayoutGrid, name: "All-Access Pass",
+      price: monthly ? `${formatMoney(monthly.price_inr)} / month` : "See plans",
+      detail: `Study any course in the catalog.${yearly ? ` Choose annual access for ${formatMoney(yearly.price_inr)} per year.` : ""}`,
+      href: "/pricing", label: "Compare plans",
+    },
+  ];
 
   return (
-    <div className="bg-[#FAF8F3]">
-      {/* Hero */}
-      <section className="paper-grid border-b border-[#E4DDD0]">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24 lg:px-8">
-          <div className="lg:col-span-7">
-            <h1 className="font-display text-4xl leading-[1.08] font-semibold tracking-tight text-[#1C211E] sm:text-5xl lg:text-[3.5rem]">
-              Deep software &amp; AI systems courses,{" "}
-              <span className="text-[#1B4332]">taught directly by builders.</span>
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#4E5650] sm:text-lg">
-              Master RAG engineering, edge-native Next.js, distributed reliability, and
-              system design through captioned lessons, live Zoom cohorts, a course-grounded
-              Gemini 3.5 Flash-Lite tutor, and QR-verified PDF certificates.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/signup" className="btn-forest px-6 py-3.5 text-sm">
-                Start Module 1 Free
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href="/courses" className="btn-outline px-6 py-3.5 text-sm">
-                Explore {courses.length} Courses
-              </Link>
-            </div>
-          </div>
-
-          {/* Academic Studio Preview Card */}
-          <div className="lg:col-span-5">
-            <div className="academic-card overflow-hidden rounded-2xl">
-              <div className="relative flex h-40 flex-col justify-between overflow-hidden border-b border-[#E4DDD0] bg-[#1B4332] px-5 py-4 text-[#FAF8F3]">
-                <img
-                  src="/images/cat-ai-engineering.jpg"
-                  alt="AI Systems and RAG Engineering course studio visual"
-                  className="absolute inset-0 h-full w-full object-cover object-right"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-tr from-[#0F241B]/92 via-[#1B4332]/65 to-[#1B4332]/20"
-                />
-                <div className="relative z-10 flex items-center justify-between gap-2">
-                  <div className="text-[10px] font-semibold tracking-[0.14em] text-[#DCEBE3] uppercase">
-                    Inside the Course Studio
-                  </div>
-                  <span className="rounded-full bg-[#F6EFE2] px-2.5 py-0.5 text-[11px] font-semibold text-[#82561F]">
-                    CC · 1080p
-                  </span>
-                </div>
-                <div className="relative z-10">
-                  <div className="font-display text-xl font-semibold text-[#FAF8F3]">
-                    AI Systems &amp; RAG Engineering
-                  </div>
-                  <div className="mt-0.5 text-xs text-[#C8E0D4]">
-                    Module 1 Free Preview · Captioned 1080p + Gemini Tutor
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-4 p-5">
-                <div className="rounded-xl border border-[#E4DDD0] bg-[#F3EDE2] p-4">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#1B4332]">
-                    <span className="inline-flex items-center gap-1.5">
-                      <PlayCircle className="h-4 w-4" />
-                      Lesson 1.2 · Semantic Chunking
-                    </span>
-                    <span className="font-mono-code text-[11px] text-[#4E5650]">08:42 / 17:00</span>
-                  </div>
-                  <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[#E4DDD0]">
-                    <div className="h-full w-1/2 rounded-full bg-[#1B4332]" />
-                  </div>
-                  <p className="mt-2 text-xs text-[#4E5650]">
-                    Resumes automatically where you stopped on Bunny Stream with private signed links.
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-[#E4DDD0] bg-[#FFFFFF] p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C211E]">
-                      <Bot className="h-4 w-4 text-[#1B4332]" />
-                      Gemini 3.5 Flash-Lite Tutor
-                    </span>
-                    <span className="font-mono-code rounded-md bg-[#E7EFEA] px-2 py-0.5 text-[11px] font-semibold text-[#1B4332]">
-                      21 / 25 left today
-                    </span>
-                  </div>
-                  <p className="mt-2 rounded-lg bg-[#FAF8F3] px-3 py-2 text-xs leading-relaxed text-[#4E5650]">
-                    &ldquo;Why prefix chunks with module metadata?&rdquo; &mdash; Grounded in{" "}
-                    <strong className="text-[#1B4332]">[Lesson 1.2]</strong>. Switches to{" "}
-                    <strong className="text-[#82561F]">Hints-Only</strong> during quizzes.
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between rounded-xl border border-[#E4DDD0] bg-[#FAF8F3] px-4 py-3 text-xs">
-                  <div className="flex items-center gap-2 text-[#1C211E]">
-                    <Award className="h-4 w-4 text-[#82561F]" />
-                    <span className="font-semibold">QR Certificate ready after capstone</span>
-                  </div>
-                  <Link href="/verify/MAG-2026-8F4A2C91" className="font-semibold text-[#1B4332] hover:underline">
-                    Sample &rarr;
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7-Step Student Journey (directly from MAGTAN Plan PDF) */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+    <div className="bg-[#fffdf8]">
+      <section className="academy-hero overflow-hidden">
+        <div className="site-width grid items-center gap-10 py-10 sm:py-12 md:grid-cols-[1.03fr_1fr] md:gap-[5%] lg:py-14">
           <div>
-            <div className="text-xs font-semibold tracking-[0.14em] text-[#82561F] uppercase">
-              Student Journey
+            <p className="eyebrow">Software &amp; AI engineering</p>
+            <h1 className="font-display mt-4 text-[clamp(1.75rem,9vw,3.2rem)] leading-[1.1] font-extrabold tracking-[-0.045em] text-forest-dark md:text-[clamp(2.1rem,4.25vw,3.6rem)]">
+              Learn from experts.<br />
+              Build real projects.<br />
+              <span className="text-[#986821]">Grow your career.</span>
+            </h1>
+            <p className="mt-5 max-w-[31rem] text-base leading-[1.6] text-[#46544c] lg:text-lg">
+              Master AI, full-stack development, and cloud engineering through hands-on courses, live coding labs, and feedback from working engineers.
+            </p>
+            <div className="mt-7 grid grid-cols-2 items-center gap-2 min-[470px]:flex min-[470px]:gap-3 max-[359px]:grid-cols-1">
+              <Link href={user ? "/dashboard" : "/signup"} className="btn-forest min-h-12 whitespace-nowrap px-2 text-sm min-[470px]:px-5 md:max-lg:px-3 lg:px-6 lg:text-[15px]">
+                {user ? "Go to dashboard" : "Start learning free"} <ArrowRight size={18} className="max-[470px]:hidden" />
+              </Link>
+              <a href="#courses" className="btn-outline min-h-12 whitespace-nowrap border-forest bg-transparent px-2 text-sm min-[470px]:px-5 md:max-lg:px-3 lg:px-6 lg:text-[15px]">
+                Explore courses <ChevronDown size={17} />
+              </a>
             </div>
-            <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight text-[#1C211E]">
-              From free preview to verified credential
-            </h2>
           </div>
-          <p className="max-w-md text-sm text-[#4E5650]">
-            Every quiz supports automatic marking and unlimited retries (&ldquo;Pass? If not, retry&rdquo;), paired with teacher-graded projects and peer review.
-          </p>
-        </div>
 
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
-          {STUDENT_JOURNEY.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.step}
-                className="academic-card group flex cursor-default flex-col rounded-xl p-4 transition-all duration-200 ease-out hover:-translate-y-1 hover:border-[#1B4332] hover:bg-[#F7FAF8] hover:shadow-[0_12px_28px_-14px_rgba(27,67,50,0.3)]"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono-code text-[11px] font-semibold text-[#82561F] transition-colors duration-200 group-hover:text-[#1B4332]">
-                    {item.step}
-                  </span>
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E7EFEA] text-[#1B4332] transition-all duration-200 group-hover:scale-105 group-hover:bg-[#1B4332] group-hover:text-[#FAF8F3]">
-                    <Icon className="h-3.5 w-3.5" />
+          <div className="studio-photo relative isolate mx-auto w-full max-w-xl">
+            <img
+              src="/images/academy-studio.webp" width="1448" height="1086" fetchPriority="high"
+              alt="A developer working on a laptop alongside classmates in a sunlit coding studio"
+              className="aspect-[4/3] w-full rounded-[1.25rem] object-cover shadow-[0_12px_32px_-15px_#49382055] md:aspect-[1.1] lg:aspect-[1.33]"
+            />
+            <Link href="/live-classes" className="group absolute bottom-4 left-4 flex items-center gap-3 rounded-xl border border-white bg-[#fffef9] px-4 py-3 shadow-[0_8px_28px_-6px_#11271945] transition-transform hover:-translate-y-1 sm:bottom-7 md:-left-5 lg:-left-7">
+              <span className="grid size-11 place-items-center rounded-full bg-[#e6f0e8] text-forest">
+                <Video size={22} strokeWidth={1.9} />
+              </span>
+              <span className="grid gap-0.5">
+                <strong className="font-display text-[15px] font-bold text-forest-dark">Live classes</strong>
+                <span className="flex items-center gap-1 text-[13px] font-medium text-sage group-hover:underline">
+                  View schedule <ArrowUpRight size={14} />
+                </span>
+              </span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section id="courses" className="site-width scroll-mt-[74px] py-10 sm:py-12 lg:pb-16">
+        <CourseCatalogClient courses={catalog} preview />
+      </section>
+
+      <section className="bg-[#f6f0e4]">
+        <div className="site-width grid items-center gap-10 py-14 lg:grid-cols-2 lg:gap-20 lg:py-20">
+          <div className="relative">
+            <img src="/images/live-cohort-banner.jpg" alt="A microphone and laptop set up for a live lesson"
+              className="aspect-[5/3] w-full rounded-2xl object-cover object-right lg:aspect-[1.1]" loading="lazy" />
+            <Link href="/live-classes" className="btn-forest absolute bottom-5 left-5 gap-3 px-5 py-3 text-sm">
+              <MonitorPlay size={18} /> Classes &amp; replays <ArrowRight size={16} />
+            </Link>
+          </div>
+          <div>
+            <p className="eyebrow">How it works</p>
+            <h2 className="section-title mt-3">From first lesson to certificate</h2>
+            <ol className="mt-7 space-y-6">
+              {steps.map((step, index) => (
+                <li key={step.title} className="flex gap-4">
+                  <span className="font-display grid size-9 shrink-0 place-items-center rounded-full bg-forest text-sm font-bold text-white">{index + 1}</span>
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-forest-dark">{step.title}</h3>
+                    <p className="mt-1.5 leading-relaxed text-ink-muted">{step.description}</p>
+                    <Link href={step.href} className="text-link mt-2">{step.label}<ArrowRight size={15} /></Link>
                   </div>
-                </div>
-                <div className="mt-3 text-sm font-semibold text-[#1C211E] transition-colors duration-200 group-hover:text-[#1B4332]">
-                  {item.title}
-                </div>
-                <div className="mt-1 text-xs leading-snug text-[#4E5650]">{item.note}</div>
-              </div>
-            );
-          })}
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
-      {/* Featured Courses */}
-      <section className="border-y border-[#E4DDD0] bg-[#F3EDE2]/60 py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <div className="text-xs font-semibold tracking-[0.14em] text-[#1B4332] uppercase">
-                Curated Curriculum
-              </div>
-              <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight text-[#1C211E]">
-                Software, AI &amp; Systems Engineering
-              </h2>
-            </div>
-            <Link
-              href="/courses"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1B4332] hover:underline"
-            >
-              Browse all {courses.length} courses
-              <ArrowRight className="h-4 w-4" />
+      <section className="site-width py-14 lg:py-20">
+        <h2 className="section-title">Choose how you enrol</h2>
+        <p className="mt-3 text-ink-muted">Try Module 1 free before you decide. Prices exclude 18% GST.</p>
+        <div className="mt-7 grid gap-5 md:grid-cols-3">
+          {options.map(({ icon: Icon, ...option }) => (
+            <Link href={option.href} key={option.name}
+              className="academic-card academic-card-hover group flex flex-col rounded-2xl p-6 lg:p-8">
+              <h3 className="flex items-center gap-2.5 font-semibold text-sage"><Icon size={20} />{option.name}</h3>
+              <p className="font-display mt-4 text-2xl font-bold text-forest-dark lg:text-3xl">{option.price}</p>
+              <p className="mt-3 mb-6 leading-relaxed text-ink-muted">{option.detail}</p>
+              <span className="text-link mt-auto group-hover:underline">{option.label} <ArrowRight size={16} /></span>
             </Link>
-          </div>
+          ))}
+        </div>
+      </section>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {featured.map((course) => (
-              <CourseCard key={course.id} course={course} />
+      <section className="border-t border-rule bg-paper">
+        <div className="site-width grid gap-7 py-14 lg:grid-cols-[1fr_1.6fr] lg:gap-16 lg:py-20">
+          <div>
+            <h2 className="section-title">Frequently asked questions</h2>
+            <Link className="text-link mt-5" href="/verify"><Award size={19} /> Verify a certificate <ArrowRight size={16} /></Link>
+          </div>
+          <div className="divide-y divide-rule border-y border-rule">
+            {questions.map((question) => (
+              <details key={question.title} className="group">
+                <summary className="flex list-none items-center justify-between gap-4 py-5 text-lg font-semibold text-forest-dark [&::-webkit-details-marker]:hidden">
+                  {question.title} <Plus className="shrink-0 transition-transform group-open:rotate-45" size={20} />
+                </summary>
+                <p className="pb-5 leading-relaxed text-ink-muted">{question.answer}</p>
+              </details>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Three Ways to Pay */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <div className="text-xs font-semibold tracking-[0.14em] text-[#82561F] uppercase">
-            Flexible Enrolment
-          </div>
-          <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight text-[#1C211E] sm:text-4xl">
-            Three straightforward ways to pay
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#4E5650]">
-            All prices in INR (₹) with automated 18% GST invoices. Try Module 1 free before paying.
-          </p>
-        </div>
-
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          <div className="academic-card flex flex-col rounded-2xl p-6">
-            <div className="text-xs font-semibold tracking-[0.12em] text-[#406B58] uppercase">
-              Option 1
-            </div>
-            <h3 className="font-display mt-2 text-2xl font-semibold text-[#1C211E]">
-              Single Course
-            </h3>
-            <p className="mt-2 text-sm text-[#4E5650]">
-              Lifetime access to one focused engineering course, live batch recordings, and QR certificate.
-            </p>
-            <div className="mt-5 font-display text-3xl font-semibold text-[#1B4332]">
-              From ₹3,999
-            </div>
-            <ul className="mt-5 space-y-2 text-sm text-[#4E5650]">
-              <li>• Module 1 free after sign-up</li>
-              <li>• 25 daily AI Tutor questions</li>
-              <li>• Auto-marked quizzes &amp; capstone review</li>
-            </ul>
-            <Link href="/courses" className="btn-outline mt-auto pt-3 pb-3 text-sm">
-              Pick a Course
-            </Link>
-          </div>
-
-          <div className="academic-card flex flex-col rounded-2xl border-2 border-[#1B4332] bg-[#FFFFFF] p-6 relative">
-            <span className="absolute -top-3 right-6 rounded-full bg-[#1B4332] px-3 py-0.5 text-[11px] font-semibold text-[#FAF8F3]">
-              Best for Tracks
-            </span>
-            <div className="text-xs font-semibold tracking-[0.12em] text-[#82561F] uppercase">
-              Option 2
-            </div>
-            <h3 className="font-display mt-2 text-2xl font-semibold text-[#1C211E]">
-              Bundle of 3–5 Courses
-            </h3>
-            <p className="mt-2 text-sm text-[#4E5650]">
-              Combine 3, 4, or all 5 courses and automatically unlock 20%, 25%, or 30% off individual fees.
-            </p>
-            <div className="mt-5 font-display text-3xl font-semibold text-[#1B4332]">
-              Save 20–30%
-              <span className="ml-2 font-sans text-xs font-medium text-[#5A625C]">Build your own</span>
-            </div>
-            <ul className="mt-5 space-y-2 text-sm text-[#4E5650]">
-              <li>• 3 courses: 20% bundle discount</li>
-              <li>• 4 courses: 25% bundle discount</li>
-              <li>• 5 courses: 30% Fellowship discount</li>
-            </ul>
-            <Link href="/pricing#bundle-builder" className="btn-forest mt-6 py-3 text-sm">
-              Build a Bundle
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="academic-card flex flex-col rounded-2xl p-6">
-            <div className="text-xs font-semibold tracking-[0.12em] text-[#406B58] uppercase">
-              Option 3
-            </div>
-            <h3 className="font-display mt-2 text-2xl font-semibold text-[#1C211E]">
-              All-Access Pass
-            </h3>
-            <p className="mt-2 text-sm text-[#4E5650]">
-              Every published course, live Zoom Pro cohort, and 100 daily Gemini AI Tutor questions.
-            </p>
-            <div className="mt-5 font-display text-3xl font-semibold text-[#1B4332]">
-              {monthly ? formatMoney(monthly.price_inr, "INR") : "₹1,499"}
-              <span className="ml-1 font-sans text-xs font-medium text-[#5A625C]">/mo</span>
-            </div>
-            <div className="mt-1 text-xs font-semibold text-[#82561F]">
-              Or {yearly ? formatMoney(yearly.price_inr, "INR") : "₹11,999"}/year (save 33%)
-            </div>
-            <ul className="mt-4 space-y-2 text-sm text-[#4E5650]">
-              <li>• 100 daily AI Tutor questions</li>
-              <li>• Priority live Zoom seats &amp; replays</li>
-              <li>• GST invoice for employer L&amp;D</li>
-            </ul>
-            <Link href="/pricing" className="btn-outline mt-6 py-3 text-sm">
-              Compare All Plans
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* AI Helper + Live Classes + Q&A */}
-      <section className="border-y border-[#E4DDD0] bg-[#FFFFFF] py-16">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-3 lg:px-8">
-          <div className="rounded-2xl border border-[#E4DDD0] bg-[#FAF8F3] p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4332] text-[#FAF8F3]">
-              <Bot className="h-5 w-5" />
-            </div>
-            <h3 className="font-display mt-4 text-xl font-semibold text-[#1C211E]">
-              Course-Grounded AI Tutor
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#4E5650]">
-              Powered by <code className="font-mono-code text-xs">gemini-3.5-flash-lite</code> + Supabase pgvector search over our lessons. Gives <strong>hints only</strong> during tests, with strict daily caps (25 or 100 questions/day).
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-[#E4DDD0] bg-[#FAF8F3] p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#406B58] text-[#FAF8F3]">
-              <Video className="h-5 w-5" />
-            </div>
-            <h3 className="font-display mt-4 text-xl font-semibold text-[#1C211E]">
-              Zoom Pro Batches &amp; Replays
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#4E5650]">
-              Scheduled live cohorts for up to 100 learners (500-seat add-on ready) with automatic 24h &amp; 1h email reminders via Inngest and automatic replay transfer to Bunny Stream.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-[#E4DDD0] bg-[#FAF8F3] p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#9A6B2F] text-[#FAF8F3]">
-              <MessageSquareText className="h-5 w-5" />
-            </div>
-            <h3 className="font-display mt-4 text-xl font-semibold text-[#1C211E]">
-              Forum &amp; Peer Reviews
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#4E5650]">
-              Every course includes a searchable Q&amp;A forum with teacher-approved answers, plus rubric-driven project grading and classmate peer reviews before graduation.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Employer QR Certificate Verification Callout */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-8 rounded-3xl border border-[#143225] bg-[#1B4332] p-8 text-[#FAF8F3] shadow-lg lg:grid-cols-12 lg:p-12">
-          <div className="lg:col-span-8">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#FAF8F3]/15 px-3 py-1 text-xs font-semibold text-[#F6EFE2]">
-              <QrCode className="h-3.5 w-3.5" />
-              Public Employer Verification
-            </div>
-            <h2 className="font-display mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-              Every certificate carries a scannable QR code &amp; LinkedIn link
-            </h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#D7E6DD]">
-              Hiring managers can instantly verify student name, course completed, grade standing, and issuance date right on MAGTAN — no account required. PDFs are archived in Cloudflare R2.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Link
-                href="/verify/MAG-2026-8F4A2C91"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#FAF8F3] px-5 py-2.5 text-sm font-semibold text-[#1B4332] hover:bg-[#F3EDE2]"
-              >
-                <ShieldCheck className="h-4 w-4" />
-                Inspect Sample Credential
-              </Link>
-              <Link
-                href="/verify"
-                className="inline-flex items-center gap-2 rounded-lg border border-[#FAF8F3]/30 px-5 py-2.5 text-sm font-semibold text-[#FAF8F3] hover:bg-[#FAF8F3]/10"
-              >
-                Verify a Code
-              </Link>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-center lg:col-span-4">
-            <div className="rounded-2xl bg-[#FAF8F3] p-4 text-center text-[#1C211E] shadow-lg">
-              <QrCodeSvg value="https://magtan.in/verify/MAG-2026-8F4A2C91" size={140} />
-              <div className="font-mono-code mt-2 text-xs font-semibold text-[#1B4332]">
-                MAG-2026-8F4A2C91
-              </div>
-              <div className="text-[11px] text-[#4E5650]">Scan or click to verify</div>
-            </div>
           </div>
         </div>
       </section>

@@ -1,72 +1,61 @@
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { AcademyLogo } from "./AcademyLogo";
+
+const sections = [
+  {
+    title: "Learning",
+    links: [
+      ["/courses", "All courses"],
+      ["/live-classes", "Live classes & replays"],
+      ["/pricing", "Pricing & bundles"],
+      ["/forum", "Q&A forum"],
+      ["/verify", "Verify a certificate"],
+    ],
+  },
+  {
+    title: "Workspaces",
+    links: [
+      ["/dashboard", "Student dashboard"],
+      ["/teacher", "Faculty portal"],
+      ["/admin", "Admin console"],
+      ["/admin/integrations", "Service health"],
+    ],
+  },
+  {
+    title: "Policies",
+    links: [
+      ["/privacy", "Privacy policy"],
+      ["/terms", "Terms of service"],
+      ["/refund-policy", "Refund policy"],
+    ],
+  },
+];
 
 export function SiteFooter() {
   return (
-    <footer className="no-print border-t border-[#E4DDD0] bg-[#F3EDE2]">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-4">
-          <div className="md:col-span-1">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1B4332] text-[#FAF8F3]">
-                <BookOpen className="h-4 w-4" />
-              </div>
-              <span className="font-display text-lg font-semibold text-[#1C211E]">
-                MAGTAN Academy
-              </span>
+    <footer className="no-print bg-[#142f27] text-[#d5dfd9]">
+      <div className="site-width pt-12 pb-7">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-9 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+          <div className="col-span-2 lg:col-span-1">
+            <AcademyLogo inverse />
+            <p className="mt-4 max-w-xs text-[15px] leading-relaxed">
+              Practical software and AI courses taught by working engineers. Start with a free module.
+            </p>
+          </div>
+          {sections.map(({ title, links }) => (
+            <div key={title}>
+              <h3 className="font-display text-base font-bold text-white">{title}</h3>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {links.map(([href, label]) => (
+                  <li key={href}><Link href={href} className="hover:text-[#f5d499] hover:underline">{label}</Link></li>
+                ))}
+              </ul>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-[#4E5650]">
-              Direct-to-engineer online courses authored exclusively by our faculty.
-              Module 1 is free after sign-up.
-            </p>
-            <p className="mt-3 text-xs text-[#5A625C]">
-              GST Invoices issued on every INR enrolment (SAC 999293).
-            </p>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-semibold tracking-[0.12em] text-[#1B4332] uppercase">
-              Learning
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm text-[#4E5650]">
-              <li><Link href="/courses" className="hover:text-[#1B4332]">All Courses</Link></li>
-              <li><Link href="/pricing" className="hover:text-[#1B4332]">Bundles & All-Access Pass</Link></li>
-              <li><Link href="/live-classes" className="hover:text-[#1B4332]">Live Zoom Batches</Link></li>
-              <li><Link href="/forum" className="hover:text-[#1B4332]">Question Forum</Link></li>
-              <li><Link href="/verify" className="hover:text-[#1B4332]">Verify a Certificate</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-semibold tracking-[0.12em] text-[#1B4332] uppercase">
-              Portals
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm text-[#4E5650]">
-              <li><Link href="/dashboard" className="hover:text-[#1B4332]">Student Dashboard</Link></li>
-              <li><Link href="/teacher" className="hover:text-[#1B4332]">Teacher & Assistant</Link></li>
-              <li><Link href="/admin" className="hover:text-[#1B4332]">Owner / Admin Console</Link></li>
-              <li><Link href="/admin/integrations" className="hover:text-[#1B4332]">Service Health & Setup</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-semibold tracking-[0.12em] text-[#1B4332] uppercase">
-              Legal & Trust
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm text-[#4E5650]">
-              <li><Link href="/privacy" className="hover:text-[#1B4332]">Privacy Policy (DPDP Act)</Link></li>
-              <li><Link href="/terms" className="hover:text-[#1B4332]">Terms of Service</Link></li>
-              <li><Link href="/refund-policy" className="hover:text-[#1B4332]">Refund Policy</Link></li>
-            </ul>
-            <p className="mt-4 text-xs text-[#5A625C]">
-              Hosted on Cloudflare Workers · Payments by Razorpay · Videos via Bunny Stream
-            </p>
-          </div>
+          ))}
         </div>
-
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#E4DDD0] pt-6 text-xs text-[#5A625C] sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-wrap justify-between gap-3 border-t border-white/15 pt-6 text-xs text-[#b9c9c1]">
           <span>© {new Date().getFullYear()} MAGTAN Academy Pvt. Ltd. All rights reserved.</span>
-          <span>Single-publisher platform · UPI, Cards & Netbanking</span>
+          <span>UPI, cards &amp; netbanking · GST invoices available</span>
         </div>
       </div>
     </footer>

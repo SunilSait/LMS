@@ -1,5 +1,6 @@
 import { getForumThreads, getPublishedCourses } from "@/lib/data";
 import { ForumClient } from "@/components/ForumClient";
+import { PageIntro } from "@/components/PageIntro";
 
 export default async function ForumPage() {
   const [{ threads }, { courses }] = await Promise.all([
@@ -8,16 +9,13 @@ export default async function ForumPage() {
   ]);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <div className="text-xs font-semibold tracking-[0.14em] text-[#82561F] uppercase">
-          Peer &amp; Faculty Help
-        </div>
-        <h1 className="font-display mt-2 text-4xl font-semibold text-[#1C211E]">
-          Course Question Forum
-        </h1>
+    <>
+      <PageIntro label="Community" title="Course Q&A forum">
+        Ask your classmates and instructors for help, or search previous discussions for an answer.
+      </PageIntro>
+      <div className="site-width py-10 sm:pb-16">
+        <ForumClient initialThreads={threads} courses={courses.map(({ id, title }) => ({ id, title }))} />
       </div>
-      <ForumClient initialThreads={threads} courses={courses} />
-    </div>
+    </>
   );
 }

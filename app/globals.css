@@ -6,11 +6,11 @@
   --color-surface: #ffffff;
   --color-rule: #e4ddd0;
   --color-rule-strong: #d3c9b7;
-  --color-forest: #1b4332;
-  --color-forest-dark: #133124;
+  --color-forest: #193e32;
+  --color-forest-dark: #142e26;
   --color-forest-soft: #e7efea;
   --color-sage: #2f5c49;
-  --color-brass: #82561f;
+  --color-brass: #95631e;
   --color-brass-soft: #f6efe2;
   --color-ink: #1c211e;
   --color-ink-muted: #4a524c;
@@ -27,7 +27,7 @@
     --bg-ivory: #f3ede2;
     --ink-primary: #1c211e;
     --ink-secondary: #4a524c;
-    --brand-forest: #1b4332;
+    --brand-forest: #193e32;
     --brand-brass: #82561f;
   }
 
@@ -45,6 +45,19 @@
     background-color: var(--bg-paper);
     color: var(--ink-primary);
   }
+
+  :focus-visible {
+    outline: 3px solid #b67722;
+    outline-offset: 4px;
+  }
+
+  button:not(:disabled), summary {
+    cursor: pointer;
+  }
+
+  #main, #main > :first-child {
+    scroll-margin-top: 5rem;
+  }
 }
 
 @layer components {
@@ -57,15 +70,94 @@
     font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
-  /* Subtle warm cotton-paper grain backdrop for editorial hero */
-  .paper-grid {
-    background-color: #faf8f3;
-    background-image:
-      radial-gradient(circle at 82% 16%, rgba(27, 67, 50, 0.06), transparent 42%),
-      radial-gradient(circle at 12% 84%, rgba(130, 86, 31, 0.06), transparent 36%),
-      linear-gradient(to right, rgba(228, 221, 208, 0.35) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(228, 221, 208, 0.35) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+  .site-width {
+    width: min(100% - 2.5rem, 74rem);
+    margin-inline: auto;
+  }
+
+  @media (width >= 40rem) {
+    .site-width { width: min(92%, 74rem); }
+  }
+
+  @media (width >= 72rem) {
+    .site-width { width: min(89%, 74rem); }
+  }
+
+  .nav-link {
+    display: inline-block;
+    padding-block: 0.7rem;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: color 160ms ease;
+  }
+
+  .nav-link:hover, .nav-link[aria-current] {
+    color: #875b1e;
+  }
+
+  .nav-link[aria-current] {
+    font-weight: 600;
+    text-decoration: underline 2px #b78432;
+    text-underline-offset: 0.55rem;
+  }
+
+  .academy-hero {
+    background: radial-gradient(ellipse at 85% 40%, #f4dfae80, transparent 55%),
+      linear-gradient(110deg, #fff9ea, #f8ecd0);
+    border-bottom: 1px solid #ebdfc6;
+  }
+
+  .studio-photo::before {
+    content: "";
+    position: absolute;
+    inset: -1.5rem -1.5rem auto auto;
+    width: 8.5rem;
+    height: 7rem;
+    background: radial-gradient(#bf914c 1.5px, transparent 1.6px) 0 0 / 13px 13px;
+    opacity: 0.65;
+    z-index: -1;
+  }
+
+  .section-title {
+    font-family: "Plus Jakarta Sans", "IBM Plex Sans", sans-serif;
+    color: var(--color-forest-dark);
+    font-size: clamp(1.65rem, 2.7vw, 2.3rem);
+    line-height: 1.22;
+    letter-spacing: -0.04em;
+    font-weight: 800;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #80541a;
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 2rem;
+    height: 2px;
+    background: #b88839;
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--brand-forest);
+  }
+
+  .text-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
   .academic-card {
@@ -88,10 +180,10 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background-color: #1b4332;
+    background-color: var(--brand-forest);
     color: #faf8f3;
-    border: 1px solid #1b4332;
-    border-radius: 0.625rem;
+    border: 1px solid var(--brand-forest);
+    border-radius: 0.55rem;
     font-weight: 600;
     transition: background-color 160ms ease, transform 120ms ease;
   }
@@ -110,9 +202,9 @@
     justify-content: center;
     gap: 0.5rem;
     background-color: #ffffff;
-    color: #1c211e;
-    border: 1px solid #c9bea9;
-    border-radius: 0.625rem;
+    color: var(--color-forest-dark);
+    border: 1px solid #98a499;
+    border-radius: 0.55rem;
     font-weight: 600;
     transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
   }
@@ -121,6 +213,11 @@
     border-color: #1b4332;
     color: #1b4332;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0s !important; }
 }
 
 @media print {

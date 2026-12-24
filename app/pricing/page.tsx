@@ -1,24 +1,23 @@
 import { getPricingCatalog } from "@/lib/data";
 import { PricingBuilderClient } from "@/components/PricingBuilderClient";
+import { PageIntro } from "@/components/PageIntro";
+import Link from "next/link";
 
 export default async function PricingPage() {
   const { courses, bundles, plans } = await getPricingCatalog();
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-12 max-w-3xl">
-        <div className="text-xs font-semibold tracking-[0.14em] text-[#82561F] uppercase">
-          Pricing &amp; Plans
+    <>
+      <PageIntro label="Pricing" title="Choose a learning plan">
+        <p>Get full access with a pass, pick a single course or build your own bundle. Pay by UPI, card or netbanking and get a GST invoice.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a href="#bundle-builder" className="btn-forest px-5 py-2.5 text-sm">Build a bundle</a>
+          <Link href="/courses" className="btn-outline border-forest bg-transparent px-5 py-2.5 text-sm">Browse single courses</Link>
         </div>
-        <h1 className="font-display mt-2 text-4xl font-semibold tracking-tight text-[#1C211E]">
-          Single courses, 3–5 course bundles, or All-Access Pass
-        </h1>
-        <p className="mt-3 text-base leading-relaxed text-[#4E5650]">
-          Direct Razorpay billing with UPI, credit/debit cards, and netbanking. INR orders include automated GST tax invoices (18%, SAC 999293).
-        </p>
+      </PageIntro>
+      <div className="site-width py-12">
+        <PricingBuilderClient courses={courses} bundles={bundles} plans={plans} />
       </div>
-
-      <PricingBuilderClient courses={courses} bundles={bundles} plans={plans} />
-    </div>
+    </>
   );
 }

@@ -37,9 +37,7 @@ export function LiveClassCard({ session }: { session: LiveClassSession }) {
       setJoinUrl(data.joinUrl ?? null);
       setStatusMsg({
         kind: "ok",
-        text: isMeet
-          ? "Seat reserved! Automatic 24h & 1h Google Meet reminders queued via Inngest & Resend."
-          : "Seat reserved! Automatic 24h & 1h Zoom reminders queued via Inngest & Resend.",
+        text: "Seat reserved. Check your email for class reminders.",
       });
     } catch {
       setStatusMsg({ kind: "err", text: "Network error while registering." });
@@ -61,7 +59,7 @@ export function LiveClassCard({ session }: { session: LiveClassSession }) {
               : "bg-[#1B4332] text-[#FAF8F3]"
           }`}
         >
-          {isReplay ? "Replay Ready" : isMeet ? "Scheduled · Google Meet" : "Scheduled · Zoom Pro"}
+          {isReplay ? "Replay available" : `${session.status === "live" ? "Live now" : "Scheduled"} · ${isMeet ? "Google Meet" : "Zoom"}`}
         </span>
       </div>
 
@@ -72,7 +70,7 @@ export function LiveClassCard({ session }: { session: LiveClassSession }) {
         {session.description}
       </p>
 
-      <div className="mt-4 space-y-1.5 border-y border-[#E4DDD0] py-3 text-xs text-[#4E5650]">
+      <div className="mt-auto space-y-1.5 border-b border-rule pt-5 pb-3 text-sm text-ink-muted">
         <div className="flex items-center gap-2">
           <Calendar className="h-3.5 w-3.5 text-[#1B4332]" />
           <span>{formatDateTime(session.starts_at)}</span>
@@ -96,7 +94,7 @@ export function LiveClassCard({ session }: { session: LiveClassSession }) {
             className="btn-outline w-full py-2.5 text-sm"
           >
             <PlayCircle className="h-4 w-4 text-[#1B4332]" />
-            Watch Recorded Replay
+            Watch replay
           </Link>
         ) : (
           <>
@@ -111,7 +109,7 @@ export function LiveClassCard({ session }: { session: LiveClassSession }) {
               ) : (
                 <Video className="h-4 w-4" />
               )}
-              <span>{busy ? "Reserving…" : "Reserve Seat & Reminders"}</span>
+              <span>{busy ? "Reserving…" : "Reserve a seat"}</span>
             </button>
             {joinUrl && (
               <a

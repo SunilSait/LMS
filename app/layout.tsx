@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s | MAGTAN Academy",
   },
   description:
-    "Direct-to-student engineering courses with free Module 1 previews, live Zoom cohorts, Gemini 3.5 Flash-Lite AI tutor, hands-on graded projects, and QR-verified certificates.",
+    "Learn software engineering and AI through practical projects, live classes and instructor feedback. Try the first module free and earn a verifiable certificate.",
 };
 
 export default async function RootLayout({
@@ -20,7 +20,7 @@ export default async function RootLayout({
   const { user, profile } = await getSessionUser();
 
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -46,7 +46,7 @@ export default async function RootLayout({
                 : null
             }
           />
-          <main className="flex-1">{children}</main>
+          <main id="main" className="flex-1">{children}</main>
           <SiteFooter />
         </CurrencyProvider>
       </body>

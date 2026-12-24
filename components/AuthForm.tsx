@@ -90,8 +90,10 @@ export function AuthForm({
     <form onSubmit={handleSubmit} className="space-y-4">
       {mode === "signup" && (
         <div>
-          <label className="block text-xs font-semibold text-[#1C211E]">Full name</label>
+          <label htmlFor="full-name" className="block text-sm font-semibold text-forest-dark">Full name</label>
           <input
+            id="full-name"
+            autoComplete="name"
             type="text"
             required
             value={fullName}
@@ -103,8 +105,10 @@ export function AuthForm({
       )}
 
       <div>
-        <label className="block text-xs font-semibold text-[#1C211E]">Email address</label>
+        <label htmlFor="auth-email" className="block text-sm font-semibold text-forest-dark">Email address</label>
         <input
+          id="auth-email"
+          autoComplete="email"
           type="email"
           required
           value={email}
@@ -116,8 +120,10 @@ export function AuthForm({
 
       {!useMagicLink && (
         <div>
-          <label className="block text-xs font-semibold text-[#1C211E]">Password</label>
+          <label htmlFor="auth-password" className="block text-sm font-semibold text-forest-dark">Password</label>
           <input
+            id="auth-password"
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
             type="password"
             required
             minLength={8}
@@ -157,7 +163,7 @@ export function AuthForm({
           {useMagicLink
             ? "Send Magic Sign-In Link"
             : mode === "signup"
-              ? "Create Free Account & Unlock Module 1"
+              ? "Create free account"
               : "Sign In"}
         </span>
       </button>
@@ -172,7 +178,7 @@ export function AuthForm({
       </button>
 
       {message && (
-        <div
+        <div role="status"
           className={`rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed ${
             message.kind === "ok"
               ? "border-[#B7D4C3] bg-[#E7EFEA] text-[#1B4332]"

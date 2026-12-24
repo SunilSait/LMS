@@ -21,9 +21,11 @@ export function VerifySearchForm({ initialCode = "" }: { initialCode?: string })
         <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5A625C]" />
         <input
           type="text"
+          aria-label="Certificate ID"
+          required
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="Enter credential ID, e.g. MAG-2026-8F4A2C91"
+          placeholder="Certificate ID"
           className="font-mono-code w-full rounded-lg border border-[#D3C9B7] bg-[#FFFFFF] py-3 pr-4 pl-10 text-sm uppercase text-[#1C211E] placeholder:normal-case placeholder:font-sans placeholder:text-[#5A625C] focus:border-[#1B4332] focus:outline-none"
         />
       </div>

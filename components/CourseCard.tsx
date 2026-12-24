@@ -1,105 +1,57 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Clock, Star, Users } from "lucide-react";
-import type { Course } from "@/lib/types";
+import { ArrowUpRight, ChartNoAxesColumnIncreasing, Clock, Star, Users } from "lucide-react";
+import type { CourseListing } from "@/lib/course-listing";
 import { useCurrency } from "./CurrencyProvider";
 
-const CATEGORY_SWATCHES: Record<string, string> = {
-  "AI Engineering": "bg-[#1B4332] text-[#FAF8F3]",
-  "Full-Stack & Edge": "bg-[#2D4F40] text-[#FAF8F3]",
-  "Backend & Systems": "bg-[#24322B] text-[#FAF8F3]",
-  "Cloud & DevOps": "bg-[#1F3A3D] text-[#FAF8F3]",
-};
-
-const CATEGORY_IMAGES: Record<string, string> = {
-  "AI Engineering": "/images/cat-ai-engineering.jpg",
-  "Full-Stack & Edge": "/images/cat-fullstack-edge.jpg",
-  "Backend & Systems": "/images/cat-backend-systems.jpg",
-  "Cloud & DevOps": "/images/cat-cloud-devops.jpg",
-};
-
-export function CourseCard({ course }: { course: Course }) {
+export function CourseCard({ course }: { course: CourseListing }) {
   const { formatPrice } = useCurrency();
-  const swatch = CATEGORY_SWATCHES[course.category] || "bg-[#1B4332] text-[#FAF8F3]";
-  const imageSrc = CATEGORY_IMAGES[course.category] || "/images/cat-ai-engineering.jpg";
 
   return (
-    <article className="academic-card academic-card-hover group flex h-full flex-col overflow-hidden rounded-2xl">
-      <div className={`relative flex h-44 flex-col justify-between overflow-hidden p-5 ${swatch}`}>
+    <article className="academic-card academic-card-hover group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl focus-within:ring-2 focus-within:ring-forest">
+      <div className="relative aspect-[2.12] overflow-hidden bg-forest">
         <img
-          src={imageSrc}
-          alt={`${course.category} visual`}
-          className="absolute inset-0 h-full w-full object-cover object-right transition-transform duration-500 ease-out group-hover:scale-105"
+          src={course.image}
+          alt=""
+          className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
           loading="lazy"
         />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-tr from-[#0F241B]/90 via-[#153326]/65 to-[#153326]/20"
-        />
-        <div className="relative z-10 flex items-center justify-between gap-2">
-          <span className="rounded-full border border-white/15 bg-[#0F241B]/55 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#FAF8F3] backdrop-blur-sm">
-            {course.category}
-          </span>
-          <span className="rounded-full bg-[#F6EFE2] px-2.5 py-0.5 text-[11px] font-semibold text-[#82561F]">
-            Module 1 Free
-          </span>
-        </div>
-        <div className="relative z-10">
-          <div className="text-[11px] font-medium tracking-[0.1em] text-[#DCEBE3] uppercase">
-            {course.level} · {course.cohort_label}
-          </div>
-          <h3 className="font-display mt-1 text-xl leading-snug font-semibold text-[#FAF8F3]">
-            {course.title}
-          </h3>
-        </div>
+        <span className="absolute top-4 left-4 rounded-md bg-[#fff8e7] px-2.5 py-1 text-xs font-semibold text-forest-dark">
+          {course.category}
+        </span>
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
-        <p className="text-sm leading-relaxed text-[#4E5650] line-clamp-3">
-          {course.subtitle}
-        </p>
-
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {course.tags.slice(0, 3).map((tag) => (
-            <span
-              key={tag}
-              className="rounded-md border border-[#E4DDD0] bg-[#FAF8F3] px-2 py-0.5 text-[11px] font-medium text-[#4E5650]"
-            >
-              {tag}
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-medium text-ink-muted">
+          <span className="flex items-center gap-1.5">
+            <ChartNoAxesColumnIncreasing size={16} className="text-sage" />{course.level}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Clock size={15} className="text-sage" />{course.estimated_hours} hours
+          </span>
+          {Number(course.rating) > 0 && (
+            <span className="ml-auto flex items-center gap-1 font-semibold" aria-label={`Rated ${course.rating} out of 5`}>
+              <Star size={15} className="fill-[#dfa63d] text-[#c18c2b]" />
+              {Number(course.rating).toFixed(1)}
             </span>
-          ))}
+          )}
         </div>
-
-        <div className="mt-5 grid grid-cols-3 gap-2 border-y border-[#E4DDD0] py-2.5 text-xs text-[#4E5650]">
-          <div className="flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 text-[#406B58]" />
-            <span>{course.estimated_hours}h</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Users className="h-3.5 w-3.5 text-[#406B58]" />
-            <span>{course.enrolled_count}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Star className="h-3.5 w-3.5 fill-[#9A6B2F] text-[#82561F]" />
-            <span>{Number(course.rating).toFixed(1)}</span>
-          </div>
-        </div>
-
-        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
-          <div>
-            <div className="text-[11px] font-medium text-[#5A625C]">Single course</div>
-            <div className="text-lg font-bold tracking-tight text-[#1C211E]">
-              {formatPrice(course.price_inr, course.price_usd)}
-            </div>
-          </div>
-          <Link
-            href={`/courses/${course.slug}`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#E7EFEA] px-3.5 py-2 text-xs font-semibold text-[#1B4332] transition hover:bg-[#1B4332] hover:text-[#FAF8F3]"
-          >
-            View syllabus
-            <ArrowRight className="h-3.5 w-3.5" />
+        <h3 className="font-display mt-3 text-xl leading-snug font-bold text-forest-dark">
+          <Link href={`/courses/${course.slug}`} className="after:absolute after:inset-0 focus:outline-none">
+            {course.title}
           </Link>
+        </h3>
+        <p className="mt-2 mb-4 line-clamp-3 text-[15px] leading-relaxed text-ink-muted">{course.subtitle}</p>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 text-sm text-ink-muted">
+          <span>{course.instructor_name}</span>
+          <span className="inline-flex items-center gap-1.5"><Users size={15} />{course.enrolled_count} learners</span>
+        </div>
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-rule pt-4">
+          <strong className="font-display text-xl text-forest">{formatPrice(course.price_inr, course.price_usd)}</strong>
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest group-hover:underline">
+            View syllabus <ArrowUpRight size={17} />
+          </span>
         </div>
       </div>
     </article>
