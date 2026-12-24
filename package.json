@@ -6,6 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
+    "dev:local": "node scripts/run-local.mjs",
+    "start:local": "node scripts/run-local.mjs --no-build",
     "build": "vite build",
     "start": "vite preview",
     "deploy": "vinext-cloudflare deploy",

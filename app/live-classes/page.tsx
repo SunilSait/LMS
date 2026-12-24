@@ -12,13 +12,13 @@ export default async function LiveClassesPage() {
       <div className="mb-10 grid items-end gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <div className="text-xs font-semibold tracking-[0.14em] text-[#82561F] uppercase">
-            Live Cohorts · Zoom Pro
+            Live Cohorts · Google Meet
           </div>
           <h1 className="font-display mt-2 text-4xl font-semibold tracking-tight text-[#1C211E]">
             Scheduled batches, reminders &amp; replays
           </h1>
           <p className="mt-3 text-base leading-relaxed text-[#4E5650]">
-            Up to 100 learners per Zoom Pro room (expandable to 500). Inngest dispatches 24-hour and 1-hour reminders via Resend, and every completed recording is automatically transferred to Bunny Stream to stay clear of Zoom&rsquo;s 10 GB cloud limit.
+            Free browser-based Google Meet live batches for up to 100 learners (60-min sessions, zero install), with optional Zoom Pro upgrade for longer classes and automated cloud recording transfers.
           </p>
         </div>
 

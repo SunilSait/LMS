@@ -12,6 +12,7 @@ export function LiveClassCard({ session }: { session: LiveClassSession }) {
   const [joinUrl, setJoinUrl] = useState<string | null>(session.zoom_join_url);
 
   const isReplay = session.status === "replay_ready";
+  const isMeet = Boolean(joinUrl?.includes("meet.google.com")) || !session.zoom_meeting_id;
 
   async function reserveSeat() {
     setBusy(true);
@@ -36,7 +37,9 @@ export function LiveClassCard({ session }: { session: LiveClassSession }) {
       setJoinUrl(data.joinUrl ?? null);
       setStatusMsg({
         kind: "ok",
-        text: "Seat reserved! Automatic 24h & 1h Zoom reminders queued via Inngest & Resend.",
+        text: isMeet
+          ? "Seat reserved! Automatic 24h & 1h Google Meet reminders queued via Inngest & Resend."
+          : "Seat reserved! Automatic 24h & 1h Zoom reminders queued via Inngest & Resend.",
       });
     } catch {
       setStatusMsg({ kind: "err", text: "Network error while registering." });
@@ -58,7 +61,7 @@ export function LiveClassCard({ session }: { session: LiveClassSession }) {
               : "bg-[#1B4332] text-[#FAF8F3]"
           }`}
         >
-          {isReplay ? "Replay Ready" : "Scheduled · Zoom Pro"}
+          {isReplay ? "Replay Ready" : isMeet ? "Scheduled · Google Meet" : "Scheduled · Zoom Pro"}
         </span>
       </div>
 
@@ -117,7 +120,7 @@ export function LiveClassCard({ session }: { session: LiveClassSession }) {
                 rel="noreferrer"
                 className="btn-outline w-full py-2 text-xs"
               >
-                Open Zoom Meeting Link
+                {isMeet ? "Join Google Meet" : "Open Zoom Meeting Link"}
               </a>
             )}
           </>

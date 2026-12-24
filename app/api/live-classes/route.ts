@@ -10,8 +10,15 @@ const CreateClassSchema = z.object({
   description: z.string().max(1000).default(""),
   batchName: z.string().min(2).max(60).default("Cohort Batch"),
   startsAt: z.string().datetime(),
-  durationMinutes: z.number().int().min(15).max(360).default(90),
+  durationMinutes: z.number().int().min(15).max(360).default(60),
   capacity: z.number().int().min(5).max(500).default(100),
+  provider: z.enum(["google_meet", "zoom"]).default("google_meet"),
+  joinUrl: z
+    .string()
+    .url()
+    .refine((u) => u.startsWith("https://"), "Meeting link must start with https://")
+    .optional()
+    .or(z.literal("")),
 });
 
 export async function GET() {
@@ -32,20 +39,22 @@ export async function POST(request: Request) {
   const input = parsed.data;
 
   let zoomMeetingId: string | null = null;
-  let zoomJoinUrl: string | null = null;
+  let zoomJoinUrl: string | null = input.joinUrl ? input.joinUrl.trim() : null;
   let zoomStartUrl: string | null = null;
 
-  const zoomCfg = await getZoomConfig();
-  if (zoomCfg) {
-    const meeting = await createZoomMeeting({
-      topic: `${input.batchName}: ${input.title}`,
-      agenda: input.description,
-      startTimeIso: input.startsAt,
-      durationMinutes: input.durationMinutes,
-    });
-    zoomMeetingId = meeting.meetingId;
-    zoomJoinUrl = meeting.joinUrl;
-    zoomStartUrl = meeting.startUrl;
+  if (input.provider === "zoom" && !zoomJoinUrl) {
+    const zoomCfg = await getZoomConfig();
+    if (zoomCfg) {
+      const meeting = await createZoomMeeting({
+        topic: `${input.batchName}: ${input.title}`,
+        agenda: input.description,
+        startTimeIso: input.startsAt,
+        durationMinutes: input.durationMinutes,
+      });
+      zoomMeetingId = meeting.meetingId;
+      zoomJoinUrl = meeting.joinUrl;
+      zoomStartUrl = meeting.startUrl;
+    }
   }
 
   const { data: session, error } = await supabase
@@ -73,6 +82,8 @@ export async function POST(request: Request) {
   }
   return NextResponse.json({
     session,
+    provider: input.provider,
+    meetSaved: input.provider === "google_meet" && Boolean(zoomJoinUrl),
     zoomCreated: Boolean(zoomMeetingId),
   }, { status: 201 });
 }

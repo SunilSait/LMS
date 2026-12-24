@@ -153,7 +153,7 @@ export async function getAllServicesHealth(): Promise<ServiceHealth[]> {
         "ZOOM_CLIENT_SECRET",
         "ZOOM_WEBHOOK_SECRET_TOKEN",
       ],
-      notes: "Webhook: /api/webhooks/zoom. Transfers recordings to Bunny to avoid 10 GB cap.",
+      notes: "Optional if using free Google Meet links in /teacher. Required only for auto-created Zoom rooms & cloud replay offload.",
     },
     {
       id: "gemini",

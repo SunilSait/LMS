@@ -24,12 +24,14 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
-      CERTIFICATES_BUCKET: bindings.r2({
-        name: "magtan-certificates",
-      }),
-      FILES_BUCKET: bindings.r2({
-        name: "magtan-files",
-      }),
+      // R2 bindings paused temporarily for card-free Cloudflare Workers demo deploy.
+      // Re-enable once R2 is activated in the Cloudflare Dashboard (10 GB free, $0 egress):
+      // CERTIFICATES_BUCKET: bindings.r2({
+      //   name: "magtan-certificates",
+      // }),
+      // FILES_BUCKET: bindings.r2({
+      //   name: "magtan-files",
+      // }),
       // Non-secret public/runtime defaults. Store all secrets via:
       // cf deploy --secrets-file .env.production
       NEXT_PUBLIC_BRAND_NAME: bindings.text("MAGTAN"),
