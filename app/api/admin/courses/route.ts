@@ -29,7 +29,20 @@ export async function POST(request: Request) {
   }
   const parsed = CreateCourseSchema.safeParse(await request.json());
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid course data.", details: parsed.error.flatten() }, { status: 400 });
+    const issue = parsed.error.issues[0];
+    const field = issue?.path?.[0] ? String(issue.path[0]) : "field";
+    const msg =
+      field === "slug"
+        ? "URL slug must use only lowercase letters, numbers, and hyphens (e.g. edge-observability-lab)."
+        : field === "subtitle"
+          ? "Short subtitle must be at least 6 characters."
+          : field === "title"
+            ? "Course title must be at least 4 characters."
+            : issue?.message || "Invalid course data.";
+    return NextResponse.json(
+      { error: msg, details: parsed.error.flatten() },
+      { status: 400 }
+    );
   }
   const d = parsed.data;
   const { data, error } = await supabase
@@ -51,7 +64,11 @@ export async function POST(request: Request) {
     .select("*")
     .single();
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    const friendly =
+      error.code === "23505"
+        ? "A course with this URL slug already exists. Try a different slug."
+        : error.message;
+    return NextResponse.json({ error: friendly }, { status: 400 });
   }
   return NextResponse.json({ course: data }, { status: 201 });
 }

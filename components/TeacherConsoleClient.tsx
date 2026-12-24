@@ -40,6 +40,7 @@ export function TeacherConsoleClient({
   // Draft course state
   const [courseTitle, setCourseTitle] = useState("");
   const [courseSlug, setCourseSlug] = useState("");
+  const [slugEdited, setSlugEdited] = useState(false);
   const [courseSubtitle, setCourseSubtitle] = useState("");
   const [courseCategory, setCourseCategory] = useState("AI Engineering");
   const [courseLevel, setCourseLevel] = useState<"Beginner" | "Intermediate" | "Advanced">("Intermediate");
@@ -102,6 +103,7 @@ export function TeacherConsoleClient({
       });
       setCourseTitle("");
       setCourseSlug("");
+      setSlugEdited(false);
       setCourseSubtitle("");
     } finally {
       setBusyKey(null);
@@ -236,17 +238,24 @@ export function TeacherConsoleClient({
     }
   }
 
+  function slugify(val: string) {
+    return val
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 60);
+  }
+
   function handleTitleChange(val: string) {
     setCourseTitle(val);
-    if (!courseSlug) {
-      setCourseSlug(
-        val
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, "")
-          .slice(0, 60)
-      );
+    if (!slugEdited) {
+      setCourseSlug(slugify(val));
     }
+  }
+
+  function handleSlugChange(val: string) {
+    setSlugEdited(val.length > 0);
+    setCourseSlug(val.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+/, "").slice(0, 60));
   }
 
   return (
@@ -453,52 +462,74 @@ export function TeacherConsoleClient({
             </Link>
             .
           </p>
-          <input
-            type="text"
-            required
-            value={courseTitle}
-            onChange={(e) => handleTitleChange(e.target.value)}
-            placeholder="Course title (e.g. Edge Observability Lab)"
-            className="w-full rounded-lg border border-[#D3C9B7] bg-[#FAF8F3] px-3 py-2 text-xs"
-          />
-          <input
-            type="text"
-            required
-            value={courseSlug}
-            onChange={(e) => setCourseSlug(e.target.value)}
-            placeholder="url-slug"
-            className="font-mono-code w-full rounded-lg border border-[#D3C9B7] bg-[#FAF8F3] px-3 py-2 text-xs"
-          />
-          <textarea
-            required
-            rows={2}
-            value={courseSubtitle}
-            onChange={(e) => setCourseSubtitle(e.target.value)}
-            placeholder="One-line course promise for catalog cards"
-            className="w-full rounded-lg border border-[#D3C9B7] bg-[#FAF8F3] px-3 py-2 text-xs"
-          />
+          <div>
+            <label className="text-[11px] font-medium text-[#5A625C]">Course Title</label>
+            <input
+              type="text"
+              required
+              minLength={4}
+              value={courseTitle}
+              onChange={(e) => handleTitleChange(e.target.value)}
+              placeholder="e.g. Edge Observability Lab"
+              className="mt-1 w-full rounded-lg border border-[#D3C9B7] bg-[#FAF8F3] px-3 py-2 text-xs"
+            />
+          </div>
+          <div>
+            <label className="text-[11px] font-medium text-[#5A625C]">
+              URL Slug <span className="font-normal">(auto-filled, lowercase &amp; hyphens)</span>
+            </label>
+            <input
+              type="text"
+              required
+              minLength={3}
+              value={courseSlug}
+              onChange={(e) => handleSlugChange(e.target.value)}
+              placeholder="e.g. edge-observability-lab"
+              className="font-mono-code mt-1 w-full rounded-lg border border-[#D3C9B7] bg-[#FAF8F3] px-3 py-2 text-xs"
+            />
+          </div>
+          <div>
+            <label className="text-[11px] font-medium text-[#5A625C]">
+              Short Subtitle <span className="font-normal">(min 6 characters)</span>
+            </label>
+            <textarea
+              required
+              minLength={6}
+              rows={2}
+              value={courseSubtitle}
+              onChange={(e) => setCourseSubtitle(e.target.value)}
+              placeholder="One-line course promise for catalog cards"
+              className="mt-1 w-full rounded-lg border border-[#D3C9B7] bg-[#FAF8F3] px-3 py-2 text-xs"
+            />
+          </div>
           <div className="grid grid-cols-2 gap-2">
-            <select
-              value={courseCategory}
-              onChange={(e) => setCourseCategory(e.target.value)}
-              className="rounded-lg border border-[#D3C9B7] bg-[#FAF8F3] px-2.5 py-2 text-xs"
-            >
-              <option value="AI Engineering">AI Engineering</option>
-              <option value="Full-Stack & Edge">Full-Stack &amp; Edge</option>
-              <option value="Backend & Systems">Backend &amp; Systems</option>
-              <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
-            </select>
-            <select
-              value={courseLevel}
-              onChange={(e) =>
-                setCourseLevel(e.target.value as "Beginner" | "Intermediate" | "Advanced")
-              }
-              className="rounded-lg border border-[#D3C9B7] bg-[#FAF8F3] px-2.5 py-2 text-xs"
-            >
-              <option value="Beginner">Beginner</option>
-              <option value="Intermediate">Intermediate</option>
-              <option value="Advanced">Advanced</option>
-            </select>
+            <div>
+              <label className="text-[11px] font-medium text-[#5A625C]">Category</label>
+              <select
+                value={courseCategory}
+                onChange={(e) => setCourseCategory(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-[#D3C9B7] bg-[#FAF8F3] px-2.5 py-2 text-xs"
+              >
+                <option value="AI Engineering">AI Engineering</option>
+                <option value="Full-Stack & Edge">Full-Stack &amp; Edge</option>
+                <option value="Backend & Systems">Backend &amp; Systems</option>
+                <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-[11px] font-medium text-[#5A625C]">Level</label>
+              <select
+                value={courseLevel}
+                onChange={(e) =>
+                  setCourseLevel(e.target.value as "Beginner" | "Intermediate" | "Advanced")
+                }
+                className="mt-1 w-full rounded-lg border border-[#D3C9B7] bg-[#FAF8F3] px-2.5 py-2 text-xs"
+              >
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
