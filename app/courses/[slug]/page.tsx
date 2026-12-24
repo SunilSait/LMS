@@ -103,13 +103,20 @@ export default async function CourseDetailPage({
               </p>
 
               <div className="mt-5 space-y-2.5">
-                <Link
-                  href={`/learn/${course.slug}`}
-                  className="btn-outline w-full py-2.5 text-sm"
-                >
-                  <PlayCircle className="h-4 w-4 text-[#1B4332]" />
-                  {user ? "Open Course Studio (Module 1 Free)" : "Try Module 1 Free"}
-                </Link>
+                {totalLessons > 0 ? (
+                  <Link
+                    href={`/learn/${course.slug}`}
+                    className="btn-outline w-full py-2.5 text-sm"
+                  >
+                    <PlayCircle className="h-4 w-4 text-[#1B4332]" />
+                    {user ? "Open Course Studio (Module 1 Free)" : "Try Module 1 Free"}
+                  </Link>
+                ) : (
+                  <div className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#D3C9B7] bg-[#F3EDE2] px-4 py-2.5 text-sm font-medium text-[#5A625C]">
+                    <PlayCircle className="h-4 w-4" />
+                    Module 1 Coming Soon
+                  </div>
+                )}
                 <CheckoutButton
                   purchaseType="single_course"
                   courseIds={[course.id]}
