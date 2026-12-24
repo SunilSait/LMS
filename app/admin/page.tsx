@@ -1,11 +1,9 @@
 import Link from "next/link";
 import {
   Activity,
-  CheckCircle2,
   CreditCard,
   Layers,
   Receipt,
-  ShieldCheck,
   Users,
 } from "lucide-react";
 import { getAllServicesHealth } from "@/lib/env";
@@ -15,40 +13,6 @@ import { FALLBACK_CERTIFICATES } from "@/lib/catalog-fallback";
 import { AdminConsoleClient } from "@/components/AdminConsoleClient";
 import { formatDate, formatMoney } from "@/lib/utils";
 import type { CertificateRecord, Course, OrderRecord, Profile } from "@/lib/types";
-
-const PLAN_COST_BANDS = [
-  { tier: "Launch", hosting: "$5", db: "$25", video: "$13", live: "$17", emailFiles: "$0–5", ai: "$5", total: "$65–70/mo" },
-  { tier: "Growing", hosting: "$5–15", db: "$25–75", video: "$62", live: "$17–67", emailFiles: "$20–30", ai: "$32", total: "$161–281/mo" },
-  { tier: "Large", hosting: "$15–40", db: "$100–300", video: "$306", live: "$200–500", emailFiles: "$60–135", ai: "$126", total: "$807–1,407/mo" },
-];
-
-const PRE_LAUNCH_CHECKLIST = [
-  {
-    title: "Budget & launch timeline",
-    note: "Confirm development milestones, faculty onboarding date, and target Cohort 01 launch.",
-    done: false,
-  },
-  {
-    title: "Legal, DPDP Act & GST invoices",
-    note: "Privacy policy, Terms, Refund policy published. Update MAGTAN_GSTIN in .env before live billing.",
-    done: true,
-  },
-  {
-    title: "Video safety & private signed links",
-    note: "Bunny Stream SHA-256 expiring embed URLs reduce link sharing (screen recording cannot be blocked).",
-    done: true,
-  },
-  {
-    title: "Zoom 10 GB cloud recording offload",
-    note: "Webhook /api/webhooks/zoom triggers Inngest transfer directly into Bunny Stream.",
-    done: true,
-  },
-  {
-    title: "Backups, support & AI quality review",
-    note: "Assign database restore owner, student support inbox, and spot-check Gemini tutor responses.",
-    done: false,
-  },
-];
 
 export default async function AdminPage() {
   const [{ supabase, profile }, services, { courses: publicCourses }] = await Promise.all([
@@ -242,79 +206,6 @@ export default async function AdminPage() {
             </table>
           </div>
         )}
-      </section>
-
-      {/* Cost Planning Bands + Pre-Launch Checklist */}
-      <section className="grid gap-6 lg:grid-cols-12">
-        <div className="academic-card overflow-hidden rounded-2xl lg:col-span-8">
-          <div className="border-b border-[#E4DDD0] bg-[#F3EDE2] px-6 py-4 flex items-center justify-between">
-            <div>
-              <h2 className="font-display text-xl font-semibold text-[#1C211E]">
-                Monthly Running Cost Model (from MAGTAN Plan)
-              </h2>
-              <p className="text-xs text-[#4E5650]">
-                Launch (1k min / 5k AI Qs) · Growing (3k min / 30k Qs) · Large (10k min / 120k Qs).
-              </p>
-            </div>
-            <ShieldCheck className="h-5 w-5 text-[#1B4332]" />
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b border-[#E4DDD0] text-left text-[#5A625C]">
-                  <th className="px-5 py-3">Tier</th>
-                  <th className="px-3 py-3">Workers</th>
-                  <th className="px-3 py-3">Supabase</th>
-                  <th className="px-3 py-3">Bunny</th>
-                  <th className="px-3 py-3">Zoom</th>
-                  <th className="px-3 py-3">R2+Email</th>
-                  <th className="px-3 py-3">Gemini</th>
-                  <th className="px-5 py-3 text-right">Est. Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E4DDD0]">
-                {PLAN_COST_BANDS.map((row) => (
-                  <tr key={row.tier}>
-                    <td className="px-5 py-3.5 font-semibold text-[#1C211E]">{row.tier}</td>
-                    <td className="px-3 py-3.5 font-mono-code">{row.hosting}</td>
-                    <td className="px-3 py-3.5 font-mono-code">{row.db}</td>
-                    <td className="px-3 py-3.5 font-mono-code">{row.video}</td>
-                    <td className="px-3 py-3.5 font-mono-code">{row.live}</td>
-                    <td className="px-3 py-3.5 font-mono-code">{row.emailFiles}</td>
-                    <td className="px-3 py-3.5 font-mono-code">{row.ai}</td>
-                    <td className="px-5 py-3.5 text-right font-mono-code font-bold text-[#1B4332]">
-                      {row.total}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="academic-card rounded-2xl p-6 space-y-3 lg:col-span-4">
-          <h2 className="font-display text-lg font-semibold text-[#1C211E]">
-            Pre-Launch Readiness (Plan §6)
-          </h2>
-          <ul className="space-y-2.5 text-xs">
-            {PRE_LAUNCH_CHECKLIST.map((item) => (
-              <li
-                key={item.title}
-                className="flex items-start gap-2.5 rounded-xl border border-[#E4DDD0] bg-[#FAF8F3] p-3"
-              >
-                <CheckCircle2
-                  className={`mt-0.5 h-4 w-4 shrink-0 ${
-                    item.done ? "text-[#1B4332]" : "text-[#82561F]"
-                  }`}
-                />
-                <div>
-                  <div className="font-semibold text-[#1C211E]">{item.title}</div>
-                  <p className="mt-0.5 text-[#5A625C] leading-snug">{item.note}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
       </section>
     </div>
   );
